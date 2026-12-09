@@ -1,0 +1,141 @@
+{
+  "format": "sq_decomp/1",
+  "conventions": {
+    "frame": "original input mesh coordinates",
+    "implicit": "F = ((|x/a1|^(2/e2) + |y/a2|^(2/e2))^(e2/e1) + |z/a3|^(2/e1)), local = R^T (p - t); F<1 inside",
+    "eps": "[e1, e2]",
+    "scale": "[a1, a2, a3] semi-axes",
+    "rotation_matrix": "columns are local axes in world frame",
+    "euler_zyx": "intrinsic Z-Y-X (R = Rz Ry Rx), radians"
+  },
+  "normalization": {
+    "center": [
+      0.0,
+      0.0,
+      -1.679999996895276e-07
+    ],
+    "scale": 1.8546462059020996,
+    "note": "normalized = (original - center) * scale"
+  },
+  "segmentation_params": {
+    "eps": 0.1,
+    "max_parts": 100,
+    "interior_samples": 10000,
+    "concavity_samples": 6000,
+    "pc_num_pts": 100000,
+    "patch_k": 20000,
+    "refine_ratio": 80000,
+    "seed": 42
+  },
+  "fit_params": {
+    "points_per_part": 2000,
+    "point_mode": "surface+cap",
+    "cap_tol_rel": 0.03,
+    "min_part_faces": 8,
+    "min_part_area_frac": 0.0001,
+    "split_refine": false,
+    "split_max_depth": 2,
+    "split_chamfer_rel": 0.04,
+    "split_min_inlier": 0.85,
+    "split_min_gain": 0.15,
+    "outlier_ratios": [
+      0.1,
+      0.0
+    ],
+    "seed": 42,
+    "ems": {
+      "outlier_ratio": 0.1,
+      "max_iter_em": 20,
+      "tol_em": 0.001,
+      "rel_tol_em": 0.1,
+      "max_opt_iter": 3,
+      "sigma2": 0.0,
+      "max_switch": 2,
+      "adaptive_upper_bound": true,
+      "rescale": true,
+      "eps_min": 0.1,
+      "eps_max": 2.0
+    }
+  },
+  "metrics": {
+    "chamfer": 0.0025409619336369646,
+    "chamfer_rel": 0.002540962036343618,
+    "n_primitives": 1,
+    "iou": 0.9763842935420058
+  },
+  "timings": {
+    "segmentation_s": 11.513694524765015,
+    "fitting_s": 0.8077776432037354,
+    "total_s": 13.082852840423584
+  },
+  "skipped_parts": [],
+  "superquadrics": [
+    {
+      "index": 0,
+      "id": 0,
+      "parent": null,
+      "depth": 0,
+      "n_faces": 131768,
+      "n_points": 2000,
+      "n_cap_points": 0,
+      "inlier_ratio": 0.9465,
+      "chamfer": 0.008468461744276392,
+      "chamfer_rel": 0.008468462086574856,
+      "lcd_concavity": 0.017087941968349563,
+      "ems_iterations": 8,
+      "ems_switches": 2,
+      "fit_seconds": 0.8062596321105957,
+      "eps": [
+        0.10000000000005219,
+        0.9965997111754301
+      ],
+      "scale": [
+        0.08337782874901219,
+        0.08329171301244492,
+        0.4868461330315972
+      ],
+      "rotation_matrix": [
+        [
+          -0.3810695664053488,
+          -0.9245463595587495,
+          -0.00012077376770774917
+        ],
+        [
+          -0.00035345371065392817,
+          0.00027631303198075163,
+          -0.9999998993607864
+        ],
+        [
+          0.9245462998844969,
+          -0.38106948536687096,
+          -0.0004320788287467403
+        ]
+      ],
+      "quaternion_xyzw": [
+        -0.39341015473403107,
+        0.587745259076174,
+        -0.5874438642424953,
+        -0.3933111579264836
+      ],
+      "euler_zyx": [
+        -3.1406651231847076,
+        -1.1798432730968125,
+        -1.571930184687416
+      ],
+      "translation": [
+        8.786197349165688e-05,
+        2.217745875441134e-05,
+        -3.6400226204612086e-05
+      ],
+      "volume": 0.021114062864976996,
+      "color_rgba": [
+        31,
+        119,
+        180,
+        255
+      ]
+    }
+  ],
+  "input": "/home/nahum/sq_decomp/rod.obj",
+  "segmenter": "lcd"
+}
