@@ -1,0 +1,6 @@
+sqpipe imports, but does not include, code from
+"Learning Convex Decomposition via Feature Fields" (Yang, Huang, Uy, Sharp; CVPR 2026),
+https://github.com/nv-tlabs/learning-convex-decomposition, Apache License 2.0,
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. Its pretrained checkpoint is
+downloaded separately by scripts/setup_lcd.sh. Review that project's license and
+NOTICE before redistributing.
