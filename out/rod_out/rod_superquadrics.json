@@ -1,0 +1,122 @@
+{
+  "format": "sqpipe-superquadrics/1",
+  "conventions": {
+    "frame": "original input mesh coordinates",
+    "implicit": "F = (|x/a1|^(2/e2) + |y/a2|^(2/e2))^(e2/e1) + |z/a3|^(2/e1), [x,y,z] = R^T (p - t); F < 1 inside",
+    "eps": "[e1, e2]",
+    "scale": "[a1, a2, a3] semi-axes",
+    "rotation_matrix": "columns are the local axes in the input frame",
+    "euler_zyx": "intrinsic Z-Y-X (R = Rz Ry Rx), radians"
+  },
+  "normalization": {
+    "center": [
+      0.0,
+      0.0,
+      -1.679999996895276e-07
+    ],
+    "scale": 1.8546462059020996
+  },
+  "segmentation_params": {
+    "eps": 0.1,
+    "max_parts": 100,
+    "interior_samples": 10000,
+    "concavity_samples": 6000,
+    "pc_num_pts": 100000,
+    "patch_k": 20000,
+    "refine_ratio": 80000,
+    "seed": 42
+  },
+  "pipeline_params": {
+    "n_points": 1024,
+    "frame": "pca",
+    "point_mode": "surface+cap",
+    "cap_tol_rel": 0.03,
+    "max_cap_ratio": 0.5,
+    "min_part_faces": 8,
+    "min_part_area_frac": 0.0001,
+    "split_refine": true,
+    "split_max_depth": 2,
+    "split_chamfer_rel": 0.04,
+    "split_min_gain": 0.15,
+    "error_samples": 2000,
+    "seed": 0
+  },
+  "metrics": {
+    "n_primitives": 1,
+    "chamfer": 0.007024934249203692,
+    "chamfer_rel": 0.007024934533154221,
+    "iou": 0.8453406356318978
+  },
+  "timings": {
+    "segmentation_s": 12.023365259170532,
+    "sampling_s": 0.2567460536956787,
+    "fitting_s": 0.3401756286621094,
+    "refine_s": 0.0001342296600341797,
+    "total_s": 13.340331315994263
+  },
+  "skipped_parts": [],
+  "superquadrics": [
+    {
+      "index": 0,
+      "id": 0,
+      "parent": null,
+      "depth": 0,
+      "n_faces": 131768,
+      "n_points": 1024,
+      "n_cap_points": 0,
+      "chamfer": 0.012959812759656108,
+      "chamfer_rel": 0.012959813283496697,
+      "lcd_concavity": 0.032123041551476626,
+      "fit_seconds": 0.30347180366516113,
+      "eps": [
+        0.6081716418266296,
+        0.30581745505332947
+      ],
+      "scale": [
+        0.5221679039239662,
+        0.07684243406492039,
+        0.0793371351715496
+      ],
+      "rotation_matrix": [
+        [
+          -0.013440236945583885,
+          -0.7548522284518789,
+          0.6557571989124296
+        ],
+        [
+          0.9999091951648694,
+          -0.009500230216013136,
+          0.009558025403465287
+        ],
+        [
+          -0.00098504989188547,
+          0.6558261020065509,
+          0.7549113782297387
+        ]
+      ],
+      "quaternion_xyzw": [
+        0.24553443589764012,
+        0.24951384912417135,
+        0.6666805507986028,
+        0.6580218256794674
+      ],
+      "euler_zyx": [
+        1.5842369734253943,
+        0.0009850512967743974,
+        0.7152768173268496
+      ],
+      "translation": [
+        -0.0006465233001172548,
+        -0.0010987235315683287,
+        1.940230055158601e-05
+      ],
+      "volume": 0.02049207266878627,
+      "color_rgba": [
+        31,
+        119,
+        180,
+        255
+      ]
+    }
+  ]
+}

@@ -1,21 +1,26 @@
-# sqpipe: mesh → learned convex decomposition → your superquadric fitter
-
-```
-mesh ─► [1] LCD segmentation ─► [2] part samples ─► [3] YOUR fitter ─► [4] split-only refinement ─► superquadrics
-        (NVIDIA feature field +    (fixed N points,      (PrimitiveFitter      (bisect badly fitted parts
-         concavity-driven splits)   normals, cap flags,    .fit_batch)           with LCD's own split;
-                                    canonical frame)                             never merges)
-```
+# sqpipe: mesh → learned convex decomposition → neural fitting
 
 * **Segmentation:** *Learning Convex Decomposition via Feature Fields* (Yang, Huang, Uy, Sharp; NVIDIA, CVPR 2026),
   [nv-tlabs/learning-convex-decomposition](https://github.com/nv-tlabs/learning-convex-decomposition).
   It is imported from a local clone, not copied into this package.
-* **Fitting:** you supply it. Subclass `PrimitiveFitter`. Stages 1–2 can also run on their own, to build training or inference inputs for your network.
-* **No merging:** parts only ever get split.
 
 ## Install
 
 The LCD network is **CUDA-only**. Set up its environment first; LCD uses Python 3.10, PyTorch 2.4 and CUDA 12.4.
+```
+conda create -n convex_decomposition python=3.10
+conda activate convex_decomposition
+conda install -y nvidia/label/cuda-12.4.0::cuda 
+pip install psutil
+pip install torch==2.4.0 --index-url https://download.pytorch.org/whl/cu124
+pip install lightning==2.2 h5py yacs trimesh scikit-image loguru pytz scikit-learn
+pip install Werkzeug==2.2.2  pymeshlab  libigl==2.6.1 embreex einops  rtree pyfqmr  matplotlib boto3 numba pymeshlab==2023.12.post3
+pip install mesh2sdf tetgen vtk
+conda install -y -c conda-forge cmake=3.27 ninja pybind11 compilers
+pip install torch-scatter -f https://data.pyg.org/whl/torch-2.4.0+cu124.html
+```
+
+Then run
 
 ```bash
 pip install huggingface_hub
@@ -26,18 +31,15 @@ pip install -e .                     # numpy, scipy, trimesh (already in the LCD
 export LCD_ROOT=$PWD/third_party/learning-convex-decomposition
 ```
 
+The network net.pt is included in this repo, and can be built yourself on https://colab.research.google.com/github/Nahum-Asfaw/cmpt464-project/blob/fitter/notebooks/neural_fitter_colab.ipynb#scrollTo=tDznhCuSMNJk
+A warning: The colab implementation needs access to your google drive to output its files.
+If you are not interested, it can also be run locally by setting ``USE_DRIVE = FALSE``.
+On colab, the networks takes ~1 hour to run. It has not been tested locally.
+
 ## Run
 
 ```bash
-# stages 1-2 only: segment + write the fitter inputs
-python -m sqpipe segment mesh.obj --out out/ --n-points 1024 --frame pca
-
-# stages 1-4 with your fitter (module path or file path)
-python -m sqpipe run mesh.obj --out out/ \
-    --fitter my_pkg.fitters:MyNetFitter --fitter-kwargs '{"weights": "net.pt"}' --split-refine
-
-# no GPU? test the plumbing with geometric stand-in features (NOT the LCD network)
-python -m sqpipe run examples/table.obj --out out/ --debug-segmenter --eps 0.3
+python -m sqpipe run pot.obj --out out/ --lcd-root third_party/* --fitter sqpipe/neural_fitter.py:MyNetFitter --fitter-kwargs '{"weights": "net.pt"}' --split-refine
 ```
 
 Main options:
@@ -46,6 +48,11 @@ Main options:
 * `--watertight`: run LCD's remesh first. LCD works best on watertight, manifold meshes.
 * `--point-mode surface+cap|surface|hull`: which points go into each part sample.
 * `--split-chamfer`, `--split-max-depth`, `--split-min-gain`: control split refinement.
+
+NOTE: in ``third_party/learning-convex-decomposition/preprocess_input.py``, ``nobisect= 1.0`` create a type error. set it to ``nobisect=1``
+
+It also needs pyvista to be installed. run
+``python -m pip install pyvista``
 
 Outputs, all in the input mesh's original coordinates:
 
