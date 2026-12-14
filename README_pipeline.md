@@ -1,4 +1,4 @@
-# sqpipe: mesh → learned convex decomposition → neural fitting
+# sqpipe: Mesh → Learned Convex Decomposition → Neural Fitting
 
 * **Segmentation:** *Learning Convex Decomposition via Feature Fields* (Yang, Huang, Uy, Sharp; NVIDIA, CVPR 2026),
   [nv-tlabs/learning-convex-decomposition](https://github.com/nv-tlabs/learning-convex-decomposition).
@@ -39,7 +39,7 @@ On colab, the networks takes ~1 hour to run. It has not been tested locally.
 ## Run
 
 ```bash
-python -m sqpipe run mesh.obj --out out/ --lcd-root third_party/* --fitter sqpipe/neural_fitter.py:MyNetFitter --fitter-kwargs '{"weights": "net.pt"}'
+python -m sqpipe run mesh.obj --out output_dir/ --lcd-root third_party/* --fitter sqpipe/neural_fitter.py:MyNetFitter --fitter-kwargs '{"weights": "net.pt"}'
 ```
 
 Main options:
