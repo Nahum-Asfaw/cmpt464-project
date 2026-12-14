@@ -33,7 +33,7 @@ export LCD_ROOT=$PWD/third_party/learning-convex-decomposition
 
 The network net.pt is included in this repo, and can be built yourself on https://colab.research.google.com/github/Nahum-Asfaw/cmpt464-project/blob/fitter/notebooks/neural_fitter_colab.ipynb#scrollTo=tDznhCuSMNJk
 A warning: The colab implementation needs access to your google drive to output its files.
-If you are not interested, it can also be run locally by setting ``USE_DRIVE = FALSE`` in ``notebooks\eural_fitter_colab.ipynb``.
+If you are not interested, it can also be run locally by setting ``USE_DRIVE = FALSE`` in ``notebooks\neural_fitter_colab.ipynb``.
 On colab, the networks takes ~1 hour to run. It has not been tested locally.
 
 ## Run
