@@ -1,4 +1,4 @@
-# sqpipe: Mesh → Learned Convex Decomposition → Neural Fitting
+# sqpipe: Mesh → Learned Convex Decomposition → Neural Fitting of Superquadrics
 
 * **Segmentation:** *Learning Convex Decomposition via Feature Fields* (Yang, Huang, Uy, Sharp; NVIDIA, CVPR 2026),
   [nv-tlabs/learning-convex-decomposition](https://github.com/nv-tlabs/learning-convex-decomposition).
@@ -41,6 +41,12 @@ On colab, the networks takes ~1 hour to run. It has not been tested locally.
 ```bash
 python -m sqpipe run mesh.obj --out output_dir/ --lcd-root third_party/* --fitter sqpipe/neural_fitter.py:MyNetFitter --fitter-kwargs '{"weights": "net.pt"}'
 ```
+As a baseline, the pipline can be run without the fitter, approximating the superquadrics with
+rounded boxes:
+```bash
+python -m sqpipe run mesh.obj --out output_dir/ --lcd-root third_party/* 
+```
+
 
 Main options:
 * `--eps`: LCD concavity threshold. Lower gives more parts; LCD's default is 0.10.

@@ -1,0 +1,296 @@
+{
+  "format": "sqpipe-segmentation/1",
+  "normalization": {
+    "center": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scale": 2.247342586517334,
+    "note": "mesh frame = (original - center) * scale"
+  },
+  "segmentation_params": {
+    "eps": 0.1,
+    "max_parts": 100,
+    "interior_samples": 10000,
+    "concavity_samples": 6000,
+    "pc_num_pts": 100000,
+    "patch_k": 20000,
+    "refine_ratio": 80000,
+    "seed": 42
+  },
+  "pipeline_params": {
+    "n_points": 2048,
+    "frame": "pca",
+    "point_mode": "surface+cap",
+    "cap_tol_rel": 0.03,
+    "max_cap_ratio": 0.5,
+    "min_part_faces": 8,
+    "min_part_area_frac": 0.0001,
+    "split_refine": false,
+    "split_max_depth": 2,
+    "split_chamfer_rel": 0.04,
+    "split_min_gain": 0.15,
+    "error_samples": 2000,
+    "seed": 0
+  },
+  "n_lcd_parts": 17,
+  "parts": [
+    {
+      "index": 0,
+      "id": 0,
+      "n_faces": 4937,
+      "n_cap_points": 211,
+      "area": 0.16428534616835572,
+      "diag": 0.5223752665601209,
+      "lcd_concavity": 0.018768560111071114,
+      "color_rgba": [
+        31,
+        119,
+        180,
+        255
+      ]
+    },
+    {
+      "index": 1,
+      "id": 1,
+      "n_faces": 6434,
+      "n_cap_points": 702,
+      "area": 0.21566260131700782,
+      "diag": 0.7331874690738409,
+      "lcd_concavity": 0.056815176233413166,
+      "color_rgba": [
+        255,
+        127,
+        14,
+        255
+      ]
+    },
+    {
+      "index": 2,
+      "id": 2,
+      "n_faces": 3863,
+      "n_cap_points": 762,
+      "area": 0.1289191197451325,
+      "diag": 0.4608926561896825,
+      "lcd_concavity": 0.0719544940630313,
+      "color_rgba": [
+        44,
+        160,
+        44,
+        255
+      ]
+    },
+    {
+      "index": 3,
+      "id": 3,
+      "n_faces": 3254,
+      "n_cap_points": 728,
+      "area": 0.11161555252208358,
+      "diag": 0.405493539277103,
+      "lcd_concavity": 0.054278204854996334,
+      "color_rgba": [
+        214,
+        39,
+        40,
+        255
+      ]
+    },
+    {
+      "index": 4,
+      "id": 4,
+      "n_faces": 3159,
+      "n_cap_points": 678,
+      "area": 0.10653248005512081,
+      "diag": 0.4135546629918912,
+      "lcd_concavity": 0.03432573181323615,
+      "color_rgba": [
+        148,
+        103,
+        189,
+        255
+      ]
+    },
+    {
+      "index": 5,
+      "id": 5,
+      "n_faces": 6434,
+      "n_cap_points": 551,
+      "area": 0.21692152077370444,
+      "diag": 0.7059164426825758,
+      "lcd_concavity": 0.057340117497422446,
+      "color_rgba": [
+        140,
+        86,
+        75,
+        255
+      ]
+    },
+    {
+      "index": 6,
+      "id": 6,
+      "n_faces": 1614,
+      "n_cap_points": 826,
+      "area": 0.055302187639317296,
+      "diag": 0.26929099637585474,
+      "lcd_concavity": 0.02678037497800004,
+      "color_rgba": [
+        227,
+        119,
+        194,
+        255
+      ]
+    },
+    {
+      "index": 7,
+      "id": 7,
+      "n_faces": 11866,
+      "n_cap_points": 1024,
+      "area": 0.40859404132017857,
+      "diag": 0.7765921687385745,
+      "lcd_concavity": 0.0753441039132552,
+      "color_rgba": [
+        188,
+        189,
+        34,
+        255
+      ]
+    },
+    {
+      "index": 8,
+      "id": 8,
+      "n_faces": 2747,
+      "n_cap_points": 967,
+      "area": 0.0924476480755758,
+      "diag": 0.38565399319566435,
+      "lcd_concavity": 0.041989415618339736,
+      "color_rgba": [
+        23,
+        190,
+        207,
+        255
+      ]
+    },
+    {
+      "index": 9,
+      "id": 9,
+      "n_faces": 3217,
+      "n_cap_points": 666,
+      "area": 0.10984022041019596,
+      "diag": 0.38754861374629945,
+      "lcd_concavity": 0.028768315636616165,
+      "color_rgba": [
+        174,
+        199,
+        232,
+        255
+      ]
+    },
+    {
+      "index": 10,
+      "id": 10,
+      "n_faces": 6953,
+      "n_cap_points": 546,
+      "area": 0.23313379694051875,
+      "diag": 0.7053921787219116,
+      "lcd_concavity": 0.03890590809608812,
+      "color_rgba": [
+        255,
+        187,
+        120,
+        255
+      ]
+    },
+    {
+      "index": 11,
+      "id": 11,
+      "n_faces": 1889,
+      "n_cap_points": 838,
+      "area": 0.0652425767315715,
+      "diag": 0.3130801938747963,
+      "lcd_concavity": 0.03197176586026777,
+      "color_rgba": [
+        152,
+        223,
+        138,
+        255
+      ]
+    },
+    {
+      "index": 12,
+      "id": 12,
+      "n_faces": 2335,
+      "n_cap_points": 827,
+      "area": 0.0803060444101579,
+      "diag": 0.3817395045230669,
+      "lcd_concavity": 0.026316991642533052,
+      "color_rgba": [
+        255,
+        152,
+        150,
+        255
+      ]
+    },
+    {
+      "index": 13,
+      "id": 13,
+      "n_faces": 3332,
+      "n_cap_points": 735,
+      "area": 0.11298682555526153,
+      "diag": 0.40865655528168127,
+      "lcd_concavity": 0.04609332727137289,
+      "color_rgba": [
+        197,
+        176,
+        213,
+        255
+      ]
+    },
+    {
+      "index": 14,
+      "id": 14,
+      "n_faces": 1513,
+      "n_cap_points": 745,
+      "area": 0.05167004594494031,
+      "diag": 0.2842036895691831,
+      "lcd_concavity": 0.02054123861515737,
+      "color_rgba": [
+        196,
+        156,
+        148,
+        255
+      ]
+    },
+    {
+      "index": 15,
+      "id": 15,
+      "n_faces": 69132,
+      "n_cap_points": 180,
+      "area": 2.3718731979025227,
+      "diag": 1.6189963444224353,
+      "lcd_concavity": 0.09938169188006006,
+      "color_rgba": [
+        247,
+        182,
+        210,
+        255
+      ]
+    },
+    {
+      "index": 16,
+      "id": 16,
+      "n_faces": 1541,
+      "n_cap_points": 815,
+      "area": 0.051574788542430805,
+      "diag": 0.29508436443650277,
+      "lcd_concavity": 0.026958956901755936,
+      "color_rgba": [
+        219,
+        219,
+        141,
+        255
+      ]
+    }
+  ],
+  "skipped_parts": []
+}
