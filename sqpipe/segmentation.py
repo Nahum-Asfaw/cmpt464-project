@@ -16,13 +16,15 @@ ward split the decomposition uses. Parts are never merged.
 from __future__ import annotations
 
 import contextlib
+import multiprocessing
 import os
 import random
 import sys
 import tempfile
 import warnings
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
 
 import numpy as np
 import trimesh
@@ -225,6 +227,11 @@ def prepare_mesh(mesh: trimesh.Trimesh, params: SegmentationParams,
 def _seed_everything(seed: int):
     random.seed(seed)
     np.random.seed(seed)
+    # LCD calls trimesh.sample.sample_surface without a seed; newer trimesh then draws
+    # from a module-level generator seeded from OS entropy, which np.random.seed does
+    # not touch. Without this, concavities (and so occasionally the parts) vary per run.
+    if hasattr(trimesh.util, "_RANDOM_DEFAULT"):
+        trimesh.util._RANDOM_DEFAULT = np.random.default_rng(seed)
     try:
         import torch
         torch.manual_seed(seed)
@@ -248,33 +255,108 @@ class _BaseSegmenter:
         raise NotImplementedError
 
     def segment(self, mesh: trimesh.Trimesh) -> Segmentation:
+        prep = self._prepare(mesh)
+        return self._assemble(prep, _decompose_parts(self.repo_root, self.params, *_decomp_args(prep)))
+
+    def segment_many(self, items: Iterable[Tuple[Any, Any]], workers: Optional[int] = None
+                     ) -> Iterator[Tuple[Any, Any]]:
+        """Segment many meshes, overlapping the GPU feature pass with LCD's CPU-bound
+        decomposition (which runs in ``workers`` spawned processes; default: one per
+        CPU). ``items`` yields ``(key, mesh_or_path)``; this yields ``(key, Segmentation)``
+        or ``(key, exception)`` in completion order. Results are identical to
+        :meth:`segment` (the decomposition is re-seeded per mesh)."""
+        workers = int(workers or os.cpu_count() or 1)
+        if workers <= 1:
+            for key, m in items:
+                try:
+                    yield key, self.segment(_as_mesh(m))
+                except Exception as e:          # noqa: BLE001  (reported to the caller)
+                    yield key, e
+            return
+
+        ctx = multiprocessing.get_context("spawn")    # CUDA is live here: never fork
+        it = iter(items)
+        with ProcessPoolExecutor(workers, mp_context=ctx, initializer=import_lcd,
+                                 initargs=(self.repo_root,)) as ex:
+            pending: Dict[Any, Tuple[Any, Dict]] = {}
+            exhausted = False
+            while pending or not exhausted:
+                # keep one mesh prepared beyond the busy workers so none of them idles
+                while not exhausted and len(pending) <= workers:
+                    try:
+                        key, m = next(it)
+                    except StopIteration:
+                        exhausted = True
+                        break
+                    try:
+                        prep = self._prepare(_as_mesh(m))
+                    except Exception as e:      # noqa: BLE001
+                        yield key, e
+                        continue
+                    fut = ex.submit(_decompose_parts, self.repo_root, self.params, *_decomp_args(prep))
+                    pending[fut] = (key, prep)
+                if not pending:
+                    break
+                done, _ = wait(list(pending), return_when=FIRST_COMPLETED)
+                for fut in done:
+                    key, prep = pending.pop(fut)
+                    try:
+                        yield key, self._assemble(prep, fut.result())
+                    except Exception as e:      # noqa: BLE001
+                        yield key, e
+
+    # stage A (main process, uses the GPU): preprocessing + per-face features
+    def _prepare(self, mesh: trimesh.Trimesh) -> Dict:
         p = self.params
         _seed_everything(p.seed)
         mesh_n, center, scale, pc, face_to_patch, pp_components = prepare_mesh(
             mesh, p, self.repo_root)
-
         feats = np.asarray(self.face_features(mesh_n, pc), dtype=np.float32)
         if self.normalize_features:
             feats = feats / np.clip(np.linalg.norm(feats, axis=-1, keepdims=True), 1e-12, None)
+        return {"mesh": mesh_n, "center": center, "scale": scale, "feats": feats,
+                "face_to_patch": face_to_patch, "pp_components": pp_components}
 
-        # trimesh warns about volume/centroid of the open sub-meshes LCD builds; harmless
-        with tempfile.TemporaryDirectory() as tmp, warnings.catch_warnings(), \
-                np.errstate(all="ignore"):
-            warnings.simplefilter("ignore", RuntimeWarning)
-            raw_parts = self.lcd_decompose.convex_decomposition(
-                mesh=mesh_n, face_feats=feats, eps=p.eps, max_parts=p.max_parts,
-                save_dir=tmp, seed=p.seed, interior_samples=p.interior_samples,
-                n_samples=p.concavity_samples, face_to_patch=face_to_patch,
-                PP_global_components=pp_components)
+    # stage C (main process): wrap stage B's parts into a Segmentation
+    def _assemble(self, prep: Dict, raw_parts: List[Tuple[np.ndarray, float]]) -> Segmentation:
+        parts = [Part(id=k, face_indices=faces, concavity=c)
+                 for k, (faces, c) in enumerate(raw_parts) if len(faces) > 0]
+        patch_feats = self.lcd_decompose.build_patch_mean_features(prep["face_to_patch"], prep["feats"])
+        return Segmentation(mesh=prep["mesh"], norm_center=prep["center"], norm_scale=prep["scale"],
+                            parts=parts, face_features=prep["feats"],
+                            face_to_patch=prep["face_to_patch"],
+                            pp_components=prep["pp_components"], patch_features=patch_feats,
+                            params=self.params, _lcd_decompose=self.lcd_decompose)
 
-        parts = [Part(id=k, face_indices=np.asarray(rp["faces"], dtype=np.int64),
-                      concavity=float(rp["concavity"]))
-                 for k, rp in enumerate(raw_parts) if len(rp["faces"]) > 0]
-        patch_feats = self.lcd_decompose.build_patch_mean_features(face_to_patch, feats)
-        return Segmentation(mesh=mesh_n, norm_center=center, norm_scale=scale, parts=parts,
-                            face_features=feats, face_to_patch=face_to_patch,
-                            pp_components=pp_components, patch_features=patch_feats,
-                            params=p, _lcd_decompose=self.lcd_decompose)
+
+def _as_mesh(m) -> trimesh.Trimesh:
+    return m if isinstance(m, trimesh.Trimesh) else load_mesh(m)
+
+
+def _decomp_args(prep: Dict) -> Tuple:
+    m = prep["mesh"]
+    return (np.asarray(m.vertices), np.asarray(m.faces), prep["feats"],
+            prep["face_to_patch"], prep["pp_components"])
+
+
+def _decompose_parts(repo_root: str, p: SegmentationParams, vertices: np.ndarray,
+                     faces: np.ndarray, feats: np.ndarray, face_to_patch: np.ndarray,
+                     pp_components: Dict) -> List[Tuple[np.ndarray, float]]:
+    """Stage B (CPU only, picklable so it can run in a worker process): LCD's
+    recursive concavity-driven bisection. Returns ``[(face_indices, concavity)]``."""
+    lcd_decompose, _, _ = import_lcd(repo_root)
+    mesh = trimesh.Trimesh(vertices, faces, process=False)
+    _seed_everything(p.seed)        # LCD's sampling also draws from the global RNG
+    # trimesh warns about volume/centroid of the open sub-meshes LCD builds; harmless
+    with tempfile.TemporaryDirectory() as tmp, warnings.catch_warnings(), \
+            np.errstate(all="ignore"):
+        warnings.simplefilter("ignore", RuntimeWarning)
+        raw = lcd_decompose.convex_decomposition(
+            mesh=mesh, face_feats=feats, eps=p.eps, max_parts=p.max_parts,
+            save_dir=tmp, seed=p.seed, interior_samples=p.interior_samples,
+            n_samples=p.concavity_samples, face_to_patch=face_to_patch,
+            PP_global_components=pp_components)
+    return [(np.asarray(r["faces"], dtype=np.int64), float(r["concavity"])) for r in raw]
 
 
 class ConvexDecompSegmenter(_BaseSegmenter):
