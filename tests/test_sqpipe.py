@@ -190,3 +190,21 @@ def test_end_to_end_debug_segmenter_split_only(tmp_path):
     assert np.allclose(back[0].points_mesh_frame(), res.samples[0].points_mesh_frame(), atol=1e-5)
     for k in ("json_sq", "sq_ply", "sq_glb", "seg_ply", "final_seg_ply"):
         assert os.path.getsize(paths[k]) > 0
+
+
+@needs_lcd
+def test_segment_many_matches_segment_and_is_deterministic():
+    """Parallel segmentation (spawned workers) must give the same parts as serial
+    ``segment``, and repeated runs must agree (LCD samples via trimesh's global RNG)."""
+    from sqpipe import GeometricDebugSegmenter, load_mesh
+    mesh = load_mesh(os.path.join(HERE, "..", "examples", "lamp.obj"))
+    segm = GeometricDebugSegmenter(LCD_ROOT, SegmentationParams(eps=0.05, max_parts=12,
+                                                                concavity_samples=1000,
+                                                                interior_samples=2000))
+    a, b = segm.segment(mesh), segm.segment(mesh)
+    assert np.array_equal(a.face_labels(), b.face_labels())
+    assert [p.concavity for p in a.parts] == [p.concavity for p in b.parts]
+    par = dict(segm.segment_many([("x", mesh), ("bad", os.path.join(HERE, "missing.obj"))], workers=2))
+    assert isinstance(par["bad"], Exception)
+    assert np.array_equal(par["x"].face_labels(), a.face_labels())
+    assert [p.concavity for p in par["x"].parts] == [p.concavity for p in a.parts]
